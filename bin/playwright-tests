@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+
+// This binary wrapper allows @repo/playwright-tests to be called with `npx @repo/playwright-tests`
+// and have access to process.env.PWD to determine which app directory it's being executed from.
+//
+// When called via `npm -w app-name exec playwright-tests`, npm will:
+// - Set process.env.PWD to the workspace directory (e.g., /path/to/monorepo/apps/app-name)
+// - Execute this binary, which can then forward all information to the actual playwright command
+
+import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { dirname, join } from 'path';
+
+// Get the directory of this script
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+// Get all arguments passed to this script (excluding node and script path)
+// Keep as array to prevent command injection
+const args = process.argv.slice(2);
+
+// Find the playwright CLI using Node.js module resolution
+// This ensures we always use the same version that the configs and fixtures are using
+const playwrightPackage = import.meta.resolve('playwright');
+const playwrightCli = join(dirname(fileURLToPath(playwrightPackage)), '..', '.bin', 'playwright');
+
+// Execute playwright from this package's installation, forwarding all environment variables
+// The PWD environment variable will be set by npm to the workspace directory
+// Using spawnSync with argument array prevents command injection vulnerabilities
+const result = spawnSync(playwrightCli, args, {
+    stdio: 'inherit',
+    env: process.env,
+    cwd: process.env.PWD || process.cwd(),
+    shell: false  // Explicitly disable shell to prevent injection
+});
+
+// Exit with the same code as playwright
+process.exit(result.status ?? (result.error ? 1 : 0));
+

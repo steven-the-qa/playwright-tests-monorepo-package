@@ -1,0 +1,30 @@
+{
+    "name": "@repo/playwright-tests",
+    "version": "0.0.0",
+    "private": true,
+    "bin": {
+        "playwright-tests": "bin/playwright-tests"
+    },
+    "exports": {
+        ".": "./src/index.ts",
+        "./config": "./src/config.ts",
+        "./logger": "./src/logger.ts",
+        "./request-handler": "./src/request-handler.ts",
+        "./fixtures": "./src/fixtures.ts",
+        "./reporter": "./src/reporter.ts"
+    },
+    "scripts": {
+        "lint": "eslint . --max-warnings 0",
+        "check-types": "tsc --noEmit"
+    },
+    "dependencies": {
+        "dotenv": "^16.4.5"
+    },
+    "devDependencies": {
+        "@playwright/test": "1.56.1",
+        "@repo/eslint-config": "0.0.0",
+        "@repo/typescript-config": "0.0.0",
+        "@types/node": ">=22",
+        "typescript": ">=5.4.2"
+    }
+}
